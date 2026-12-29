@@ -375,12 +375,18 @@ function battle(){
  let used=0,wave=null,hp=4,inv=0,fails=0,id=0,K={},px=150,py=95,last=0;const obs=[];
  const btns=A.map((a,i)=>{const b=el('button','btn cut',a[0]);b.onclick=()=>{if(wave)return;b.disabled=true;b.dataset.u=1;used++;S.meow();msg(a[1]);btns.forEach(x=>x.disabled=true);setTimeout(()=>start(used),1300);};ac.append(b);return b;});
  function start(n){if(live!==me)return;wave={n,t:0,len:n===3?560:470,sp:Math.max(.55,1-fails*.18)};obs.length=0;hp=4;inv=40;px=150;py=95;ac.hidden=true;msg('שמור על הנר!');}
- function endW(){wave=null;ac.hidden=false;btns.forEach(b=>b.disabled=!!b.dataset.u);if(used>=3)socks();else msg(used===1?'היא מתרככת. קצת.':'עוד ניסיון אחד והיא שלך.');}
- function socks(){ac.remove();cancelAnimationFrame(id);live=null;removeEventListener('keydown',kd);removeEventListener('keyup',ku);S.meow();
-  talk([['m','בסדר. ניצחת. קח את המתנה שלך ולך.'],['l','זהו?! זאת המתנה? גרביים?!'],['m','חה. תסתכל בתוך הגרב.']]);
-  pz.querySelector('h2').textContent='מזל טוב! זכית ב... גרביים!';pz.querySelector('p').textContent='כל הדרך הזאת. בשביל גרביים.';msg('');
-  g.fillStyle='#ffc247';g.fillRect(0,0,300,170);const so=(x,c)=>{g.fillStyle=c;g.fillRect(x,30,38,70);g.fillRect(x-34,86,72,32);g.fillRect(x-42,94,10,20);g.fillStyle='#fbf0d8';g.fillRect(x-3,24,44,16);g.fillRect(x,54,38,8);g.fillRect(x,70,38,8);g.fillRect(x-42,98,14,16);};so(90,'#a93a22');so(200,'#2c6b67');
-  const b=el('button','btn cut','לחפש בתוך הגרב');b.onclick=()=>{b.remove();win('שני מפתחות בתוך הגרב! אז זאת לא המתנה האמיתית.');};pz.insertBefore(b,pz.querySelector('.msg'));b.style.marginTop='12px';}
+ function endW(){wave=null;ac.hidden=false;btns.forEach(b=>b.disabled=!!b.dataset.u);if(used>=3)treat();else msg(used===1?'היא מתרככת. קצת.':'עוד ניסיון אחד והיא שלך.');}
+ function treat(){ac.remove();cancelAnimationFrame(id);live=null;removeEventListener('keydown',kd);removeEventListener('keyup',ku);S.meow();
+  talk([['m','בסדר. ניצחת. קח את המתנה שלך ולך.'],['l','זהו?! זאת המתנה? ארבע קוביות קווארדיטיני?! ולי בכלל אסור שוקולד!'],['m','תנגוס. בזהירות. יש שם משהו קשה.']]);
+  pz.querySelector('h2').textContent='מזל טוב! זכית ב־4 קוביות שוקולד קווארדיטיני!';pz.querySelector('p').textContent='כל הדרך הזאת, בשביל ארבע קוביות. טוב, זה קווארדיטיני. זה די שווה.';msg('');
+  const Q=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const cube=(cx,cy,w,h,bite)=>{for(let dx=-w;dx<w;dx+=2){const a=Math.abs(dx+1),k=Math.round((w-a)/4)*2;for(let dy=-k;dy<k+h;dy+=2){if(bite&&Math.hypot(dx-w*.72,(dy-h*.3)*1.15)<w*.62+((dx+dy)%6?0:3))continue;let c;
+    if(dy<k){const u=((dx/2+dy)%12+12)%12,v=((dy-dx/2)%12+12)%12;c=u<2||v<2?'#c58f4c':(u<4||v<4?'#f3d49a':'#e6bb78');if(k-dy<=2)c='#d8a660';}
+    else{const l=Math.floor((dy-k)/h*9),L=dx<0;c=l%2?(L?'#4a2718':'#5e3421'):(L?'#b98148':'#d29a58');if((dx*7+dy*13)%22===0)c=l%2?'#6d412b':'#a06c38';}
+    Q(cx+dx,cy+dy,2,2,c);}}};
+  const key=(x,y,n)=>{Q(x,y,16,16,'#ffc247');Q(x+5,y+5,6,6,'#1c4649');Q(x+16,y+6,22,5,'#ffc247');Q(x+28,y+11,4,6,'#ffc247');Q(x+34,y+11,4,8,'#ffc247');Q(x,y+14,16,2,'#c98a1c');};
+  const plate=bite=>{Q(0,0,300,170,'#1c4649');for(let i=0;i<300;i+=20)Q(i,0,10,170,'#205054');Q(26,140,250,12,'#143437');Q(44,152,214,6,'#143437');cube(82,96,44,38);cube(232,100,40,36);cube(160,104,44,38);cube(122,48,44,38,bite);if(bite){key(150,34);key(156,58);[[196,26],[204,44],[188,20],[200,74],[144,24]].forEach(([x,y])=>Q(x,y,4,4,'#e6bb78'));}};plate(false);
+  const b=el('button','btn cut','לנגוס בקובייה');b.onclick=()=>{b.remove();plate(true);tone(300,.08,'sawtooth',.2,0,-120);win('קראנץ׳! שני מפתחות בין השכבות. אז זאת לא המתנה האמיתית.');};pz.insertBefore(b,pz.querySelector('.msg'));b.style.marginTop='12px';}
  const mv=e=>{if(!wave)return;const r=cv.getBoundingClientRect();px=clamp((e.clientX-r.left)/r.width*300,8,292);py=clamp((e.clientY-r.top)/r.height*170,12,160);};
  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',e=>{e.preventDefault();mv(e);});
  const kd=e=>{if(e.key.startsWith('Arrow')&&wave){K[e.key]=1;e.preventDefault();}},ku=e=>{K[e.key]=0;};addEventListener('keydown',kd);addEventListener('keyup',ku);
